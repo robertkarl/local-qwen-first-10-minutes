@@ -1,5 +1,5 @@
 ---
-status: ACTIVE
+status: IMPLEMENTING
 planning_mode: BUILDER
 design_doc: /Users/robertkarl/.gauntlette/designs/tools/main-design-20260421-121500.md
 ---
@@ -375,10 +375,47 @@ API keys via environment variables only. No `.env` file in repo.
 | Design Review | `/gauntlette-design-review` | 0 | — | — |
 | Engineering Review | `/gauntlette-eng-review` | 1 | CLEAR | Fixed arch diagrams (separate clients, single-model reality). Added failure matrix, test matrix, data flow diagram. Defined binary scoring, results storage convention, API key handling. Reordered: stop-verify-nuke Ollama. |
 | Fresh Eyes | `/gauntlette-fresh-eyes` | 1 | CLEAR | 9 findings: 1 critical, 5 important, 3 minor. User accepted 4 (tool-calling checkpoint, cloud timeout, JSONL writes, model-name consistency), skipped 5. |
-| Implementation | `/gauntlette-implement` | 0 | — | — |
+| Implementation | `/gauntlette-implement` | 1 | DONE | Built Python benchmark harness: scorer (13 tests), runner (9 tests), CLI (8 tests), 8-task basic suite. 30/30 tests pass. llama-swap config for qwen2.5-7b-instruct. Deviation: used qwen2.5-7b (available GGUF) instead of qwen3.5-9b (not yet downloaded). Infra steps (llama-swap install, model download, Ollama removal) deferred to user. |
 | Code Review | `/gauntlette-code-review` | 0 | — | — |
 | QA | `/gauntlette-quality-check` | 0 | — | — |
 | Human Review | `/gauntlette-human-review` | 0 | — | — |
 | Ship It | `/gauntlette-ship-it` | 0 | — | — |
 
-**VERDICT:** REVIEWING — fresh eyes clear, ready for implementation
+**VERDICT:** IMPLEMENTING — software harness complete (30/30 tests), infra setup pending
+
+## Implementation Log
+
+### What was built (2026-04-21)
+
+Branch: `llm-bench-framework`
+
+**Files created:**
+- `.gitignore` — excludes .env*, results/, *.gguf, venv/
+- `CLAUDE.md` — project instructions
+- `config.yaml` — llama-swap config for qwen2.5-7b-instruct
+- `pyproject.toml` — Python project (openai, anthropic, pyyaml, pytest)
+- `bench/__init__.py`, `bench/__main__.py` — package + entry point
+- `bench/scorer.py` — binary pass/fail scorer
+- `bench/runner.py` — task execution engine (timeout, retry, rate limit, Anthropic/OpenAI/local)
+- `bench/cli.py` — CLI with `run` subcommand, comparison table, JSONL output
+- `bench/tasks/basic.yaml` — 8 tool-calling tasks
+- `bench/tests/test_scorer.py` — 13 tests
+- `bench/tests/test_runner.py` — 9 tests
+- `bench/tests/test_cli.py` — 8 tests
+- `docs/plans/main.md` — promoted plan
+
+**Commits (6):**
+1. Initialize repo with .gitignore, CLAUDE.md, plan
+2. Add llama-swap config for qwen2.5-7b-instruct
+3. Add Python project structure with pyproject.toml
+4. Add binary pass/fail scorer with 13 tests
+5. Add task runner with timeout, retry, rate limit handling
+6. Add CLI entry point, basic task suite, CLI tests
+
+**Deviations from plan:**
+- Used qwen2.5-7b-instruct (available model) instead of qwen3.5-9b (not yet downloaded)
+- Skipped README.md (plan listed it, but not yet needed)
+- Infrastructure steps (1-4, 6) deferred: llama-swap not installed, Ollama still running, model download pending
+- Used httpx directly instead of openai SDK for local/OpenAI requests (simpler, fewer layers); Anthropic SDK used for Claude models
+
+**Test results:** 30/30 pass
