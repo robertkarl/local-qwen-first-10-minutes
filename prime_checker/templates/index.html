@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prime Number Checker</title>
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-color: #1f2937;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        h1 {
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+            color: var(--primary-color);
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        input[type="number"] {
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+            outline: none;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--primary-color);
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        button:disabled {
+            background-color: #a5a6f6;
+            cursor: not-allowed;
+        }
+
+        .result-box {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            border-radius: 8px;
+            display: none; /* Hidden by default */
+        }
+
+        .result-box.success {
+            background-color: #d1fae5;
+            border: 1px solid var(--success-color);
+            color: #065f46;
+        }
+
+        .result-box.error {
+            background-color: #fee2e2;
+            border: 1px solid var(--error-color);
+            color: #991b1b;
+        }
+
+        .result-title {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-desc {
+            font-size: 0.95rem;
+        }
+
+        .error-msg {
+            color: var(--error-color);
+            font-size: 0.9rem;
+            margin-top: 10px;
+            min-height: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Prime Checker</h1>
+
+        <div class="input-group">
+            <label for="numberInput">Enter a number:</label>
+            <input type="number" id="numberInput" placeholder="e.g., 17" min="0">
+        </div>
+
+        <button id="checkBtn">Check Now</button>
+        <div id="errorMsg" class="error-msg"></div>
+
+        <div id="resultBox" class="result-box">
+            <div class="result-title" id="resultTitle"></div>
+            <div class="result-desc" id="resultDesc"></div>
+        </div>
+    </div>
+
+    <script>
+        const checkBtn = document.getElementById('checkBtn');
+        const numberInput = document.getElementById('numberInput');
+        const resultBox = document.getElementById('resultBox');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultDesc = document.getElementById('resultDesc');
+        const errorMsg = document.getElementById('errorMsg');
+
+        // Allow pressing "Enter" to trigger check
+        numberInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                checkNumber();
+            }
+        });
+
+        checkBtn.addEventListener('click', checkNumber);
+
+        async function checkNumber() {
+            const numberValue = numberInput.value.trim();
+
+            // Reset UI
+            errorMsg.textContent = '';
+            resultBox.style.display = 'none';
+            resultBox.className = 'result-box';
+
+            // Basic Client-Side Validation
+            if (!numberValue) {
+                showError("Please enter a number.");
+                return;
+            }
+
+            if (!/^\d+$/.test(numberValue)) {
+                showError("Please enter a valid positive integer.");
+                return;
+            }
+
+            const number = parseInt(numberValue, 10);
+
+            // Disable button and show loading state (optional visual feedback)
+            checkBtn.disabled = true;
+            checkBtn.textContent = 'Checking...';
+
+            try {
+                const response = await fetch('/check', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ number: number })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Something went wrong');
+                }
+
+                displayResult(data.is_prime, data.number);
+
+            } catch (err) {
+                showError(err.message);
+            } finally {
+                checkBtn.disabled = false;
+                checkBtn.textContent = 'Check Now';
+            }
+        }
+
+        function displayResult(isPrime, number) {
+            resultBox.style.display = 'block';
+
+            if (isPrime) {
+                resultBox.classList.add('success');
+                resultTitle.textContent = `${number} is a Prime Number!`;
+                resultDesc.textContent = "It has no divisors other than 1 and itself.";
+            } else {
+                resultBox.classList.add('error');
+                resultTitle.textContent = `${number} is NOT a Prime Number`;
+
+                // Find the smallest divisor for better explanation
+                let divisor = null;
+                for (let i = 2; i <= Math.sqrt(number); i++) {
+                    if (number % i === 0) {
+                        divisor = i;
+                        break;
+                    }
+                }
+
+                if (divisor) {
+                    resultDesc.textContent = `It is divisible by ${divisor}.`;
+                } else {
+                    resultDesc.textContent = "It is a composite number.";
+                }
+            }
+        }
+
+        function showError(message) {
+            errorMsg.textContent = message;
+            resultBox.style.display = 'none';
+        }
+    </script>
+</body>
+</html>

@@ -1,27 +1,26 @@
 # llama-swap configuration
 # Proxy on :8080, hot-swaps llama-server instances based on model= parameter
 #
-# Usage: llama-swap --config config.yaml
+# Usage: llama-swap --config config.yaml --listen localhost:8080
 # Clients hit http://localhost:8080/v1/chat/completions with model name
 
 models:
+  qwen3.5-9b:
+    cmd: >-
+      /opt/homebrew/bin/llama-server
+      --port ${PORT}
+      --model /Users/robertkarl/models/Qwen3.5-9B-Q5_K_M.gguf
+      --ctx-size 8192
+      --n-gpu-layers 99
+      --flash-attn on
+    ttl: 300
+
   qwen2.5-7b-instruct:
     cmd: >-
       /opt/homebrew/bin/llama-server
+      --port ${PORT}
       --model /Users/robertkarl/models/qwen2.5-7b-instruct-q3_k_m.gguf
-      --port {port}
       --ctx-size 8192
       --n-gpu-layers 99
-      --flash-attn
-    ttl: 300  # seconds before unloading idle model
-
-# Add more models as GGUF files are downloaded:
-# qwen3.5-9b:
-#   cmd: >-
-#     /opt/homebrew/bin/llama-server
-#     --model /Users/robertkarl/models/qwen3.5-9b-q5_k_m.gguf
-#     --port {port}
-#     --ctx-size 8192
-#     --n-gpu-layers 99
-#     --flash-attn
-#   ttl: 300
+      --flash-attn on
+    ttl: 300
