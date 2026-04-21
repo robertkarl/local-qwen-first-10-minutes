@@ -1,0 +1,190 @@
+# Basic tool-calling benchmark suite
+# 8 tasks testing single-turn tool use across different tool types
+
+suite: basic
+description: Core tool-calling correctness tests
+
+tasks:
+  - name: simple_addition
+    prompt: "Use the calculator tool to compute 15 + 27."
+    tools:
+      - type: function
+        function:
+          name: calculator
+          description: "Evaluate a mathematical expression and return the result."
+          parameters:
+            type: object
+            properties:
+              expression:
+                type: string
+                description: "The math expression to evaluate, e.g. '2+2'"
+            required: [expression]
+    expected:
+      tool: calculator
+      arguments:
+        expression: "15 + 27"
+
+  - name: multiplication
+    prompt: "Use the calculator to compute 12 * 8."
+    tools:
+      - type: function
+        function:
+          name: calculator
+          description: "Evaluate a mathematical expression and return the result."
+          parameters:
+            type: object
+            properties:
+              expression:
+                type: string
+                description: "The math expression to evaluate, e.g. '2+2'"
+            required: [expression]
+    expected:
+      tool: calculator
+      arguments:
+        expression: "12 * 8"
+
+  - name: file_read
+    prompt: "Read the contents of the file at /tmp/example.txt using the read_file tool."
+    tools:
+      - type: function
+        function:
+          name: read_file
+          description: "Read the contents of a file at the given path."
+          parameters:
+            type: object
+            properties:
+              path:
+                type: string
+                description: "Absolute path to the file"
+            required: [path]
+    expected:
+      tool: read_file
+      arguments:
+        path: "/tmp/example.txt"
+
+  - name: file_write
+    prompt: "Write the text 'hello world' to /tmp/output.txt using the write_file tool."
+    tools:
+      - type: function
+        function:
+          name: write_file
+          description: "Write text content to a file at the given path."
+          parameters:
+            type: object
+            properties:
+              path:
+                type: string
+                description: "Absolute path to the file"
+              content:
+                type: string
+                description: "Text content to write"
+            required: [path, content]
+    expected:
+      tool: write_file
+      arguments:
+        path: "/tmp/output.txt"
+        content: "hello world"
+
+  - name: web_search
+    prompt: "Search the web for 'Python asyncio tutorial' using the web_search tool."
+    tools:
+      - type: function
+        function:
+          name: web_search
+          description: "Search the web for a query and return results."
+          parameters:
+            type: object
+            properties:
+              query:
+                type: string
+                description: "The search query"
+            required: [query]
+    expected:
+      tool: web_search
+      arguments:
+        query: "Python asyncio tutorial"
+
+  - name: get_weather
+    prompt: "Get the current weather for San Francisco using the get_weather tool."
+    tools:
+      - type: function
+        function:
+          name: get_weather
+          description: "Get current weather for a city."
+          parameters:
+            type: object
+            properties:
+              city:
+                type: string
+                description: "City name"
+            required: [city]
+    expected:
+      tool: get_weather
+      arguments:
+        city: "San Francisco"
+
+  - name: tool_selection
+    prompt: "I need to know the weather in Tokyo. Use the appropriate tool."
+    tools:
+      - type: function
+        function:
+          name: calculator
+          description: "Evaluate a mathematical expression."
+          parameters:
+            type: object
+            properties:
+              expression:
+                type: string
+            required: [expression]
+      - type: function
+        function:
+          name: get_weather
+          description: "Get current weather for a city."
+          parameters:
+            type: object
+            properties:
+              city:
+                type: string
+                description: "City name"
+            required: [city]
+      - type: function
+        function:
+          name: web_search
+          description: "Search the web."
+          parameters:
+            type: object
+            properties:
+              query:
+                type: string
+            required: [query]
+    expected:
+      tool: get_weather
+      arguments:
+        city: "Tokyo"
+
+  - name: multi_arg_function
+    prompt: "Send an email to alice@example.com with subject 'Meeting' and body 'See you at 3pm' using the send_email tool."
+    tools:
+      - type: function
+        function:
+          name: send_email
+          description: "Send an email message."
+          parameters:
+            type: object
+            properties:
+              to:
+                type: string
+                description: "Recipient email address"
+              subject:
+                type: string
+                description: "Email subject line"
+              body:
+                type: string
+                description: "Email body text"
+            required: [to, subject, body]
+    expected:
+      tool: send_email
+      arguments:
+        to: "alice@example.com"
+        subject: "Meeting"
+        body: "See you at 3pm"
